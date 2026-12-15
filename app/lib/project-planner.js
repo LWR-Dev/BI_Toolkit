@@ -26,7 +26,25 @@ function mountInner(hooks, __on) {
     for (var i = 0; i < STATUSES.length; i++) if (STATUS_WORDS[STATUSES[i]].test(k)) return STATUSES[i];
     return t; // unknown: kept as written, listed in its own group
   }
-  function tidyProject(p) { if (p) p.status = normStatus(p.status); return p; }
+  // Make every stored item safe to show, whatever made it (an old version, another tool, a hand-edited or AI-made file)
+  function str(v) { return v == null ? "" : typeof v === "string" ? v : String(v); }
+  function arr(v) { return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }) : []; }
+  function tidyProject(p) {
+    if (!p) return p;
+    p.status = normStatus(p.status);
+    p.name = str(p.name) || "Untitled project";
+    ["tasks", "notes", "raid", "queries", "pages", "images", "previs", "diagrams", "screens"].forEach(function (k) { if (p[k] != null || k === "tasks" || k === "notes" || k === "raid") p[k] = arr(p[k]); });
+    (p.queries || []).forEach(function (q) {
+      q.sql = str(q.sql != null ? q.sql : q.query != null ? q.query : q.text);
+      q.name = str(q.name || q.title) || (q.sql.trim().split("\n")[0].replace(/^--\s*/, "").slice(0, 60)) || "Untitled query";
+      q.db = str(q.db); q.tags = Array.isArray(q.tags) ? q.tags.join(", ") : str(q.tags); q.desc = str(q.desc || q.description);
+      q.id = str(q.id) || id("q"); q.hist = arr(q.hist);
+    });
+    (p.pages || []).forEach(function (g) { g.md = str(g.md != null ? g.md : g.text); g.name = str(g.name || g.title) || titleOf(g.md, "Untitled doc"); g.tags = Array.isArray(g.tags) ? g.tags.join(", ") : str(g.tags); g.id = str(g.id) || id("g"); g.hist = arr(g.hist); });
+    (p.images || []).forEach(function (im) { im.name = str(im.name) || "Image"; im.caption = str(im.caption); im.id = str(im.id) || id("i"); });
+    (p.previs || []).forEach(function (e) { e.name = str(e.name || (e.board && e.board.title)) || "Previs"; e.id = str(e.id) || id("v"); });
+    return p;
+  }
   var TSTAT = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["done", "Done"]];
   var PRI = ["High", "Medium", "Low"];
   var RAIDT = ["Risk", "Assumption", "Issue", "Dependency"];
@@ -217,7 +235,14 @@ function mountInner(hooks, __on) {
     var p = P(), B = $("tabBody"); if (!B) return;
     B.innerHTML = "";
     if (!p) return;
-    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, previs: vPrevis, images: vImages, screens: vScreens, docs: vDocs })[tab](B, p);
+    var V = ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, previs: vPrevis, images: vImages, screens: vScreens, docs: vDocs })[tab] || vOverview;
+    try { V(B, p); }
+    catch (e) {
+      // Say what went wrong rather than leave half a page (and keep the tabs in step)
+      console.error(e);
+      B.innerHTML = '<div class="empty"><strong>This tab couldn\'t be shown.</strong> Something in this project\'s saved data isn\'t in the shape the planner expects. ' +
+        'Try <em>Export file</em> to keep a copy, then reload the page. If it still happens, report it from the About page (with made-up data).<br><small class="hint">' + esc(String(e && e.message || e)) + "</small></div>";
+    }
   }
 
   // The project's file stores share one "Files" tab with a second row of tabs

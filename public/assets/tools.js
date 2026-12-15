@@ -100,8 +100,12 @@ window.TOOLS = [
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.5.1";
+window.BITK_VERSION = "2.5.2";
 window.CHANGELOG = [
+  { v: "2.5.2", date: "15 Dec 2026", title: "Project Planner fix", items: [
+    "Fixed: a project's SQL tab could show an empty list when a query had no name (for example one saved from the SQL Checker without a name). Queries now get a name from their first line",
+    "Older or hand-edited project files are tidied when loaded, and a tab that still can't be shown now says so instead of going blank"
+  ] },
   { v: "2.5.1", date: "11 Dec 2026", title: "Previs: new tab and Edit HTML", items: [
     "Project Planner Previs: open any previs full size in a new tab. It stays sealed there: no internet, no access to anything stored in the toolkit",
     "Edit HTML for pasted and uploaded previs, with a live preview as you type; the version before your last save is kept so you can put it back"

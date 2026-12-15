@@ -167,6 +167,7 @@ export default class SqlChecker extends Component {
     }
     q.sql = text;
     if (name) q.name = name;
+    if (!q.name) q.name = (text.trim().split('\n')[0].replace(/^--\s*/, '').slice(0, 60)) || 'Untitled query';
     if (desc) q.desc = desc;
     q.updated = now;
     p.updated = now;
