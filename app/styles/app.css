@@ -747,3 +747,262 @@ dialog.pp-big .pvedit { display: grid; grid-template-columns: minmax(0, 1fr) min
 dialog.pp-big .pvedit textarea { height: 100%; min-height: 0; resize: none; font: 12.5px/1.5 var(--mono); white-space: pre; overflow: auto; tab-size: 2; }
 dialog.pp-big .pvedit .pvview { height: 100%; }
 @media (max-width: 1000px) { dialog.pp-big .pvedit { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; } }
+
+/* Make offline (Previs) */
+dialog.offl .dlg-acts { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+dialog.offl .dlg-acts .sp { flex: 1; }
+dialog.offl .offl-drop { border: 1px dashed var(--border); padding: 10px 12px; margin: 0 0 10px; color: var(--muted); }
+dialog.offl .offl-drop.on { border-color: var(--accent-2); background: var(--tint); }
+dialog.offl .offl-list { width: 100%; border-collapse: collapse; font-size: 13px; }
+dialog.offl .offl-list th, dialog.offl .offl-list td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+dialog.offl .offl-url { font: 12px var(--mono); max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.offl .offl-act { white-space: nowrap; text-align: right; }
+dialog.offl .offl-act button + button { margin-left: 6px; }
+dialog.offl .offl-prev { height: 38vh; margin-top: 10px; border: 1px solid var(--border); background: #fff; }
+dialog.offl .offl-prev iframe { width: 100%; height: 100%; border: 0; }
+.pv-offnote { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+
+/* Fake Learner Generator */
+.ember-tool .fl-prev { max-height: 340px; overflow: auto; margin: 8px 0; }
+.ember-tool .fl-prev table { font-size: 12px; }
+.ember-tool .fl-prev th { position: sticky; top: 0; background: var(--card, var(--panel)); }
+
+/* SSRS Report Inspector: template compare */
+.ember-tool .rdl-tpl { margin-top: 10px; }
+.ember-tool .rdl-tpl .rdl-cmp { width: 100%; max-width: 620px; margin: 6px 0 8px; }
+.ember-tool .rdl-tpl .rdl-cmp th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; }
+.ember-tool .rdl-tpl tr.baddish td { color: var(--danger); font-weight: 600; }
+
+/* Palette to Theme */
+.ember-tool .pt-swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.ember-tool .pt-sw { min-width: 104px; padding: 18px 8px 6px; font-size: 12px; display: flex; flex-direction: column; border: 1px solid var(--border); }
+.ember-tool .pt-sw span { font-family: var(--mono); opacity: .85; }
+.ember-tool .pt-prevs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ember-tool .pt-prev { padding: 10px; font-size: 13px; }
+.ember-tool .pt-prev p { margin: 4px 0; }
+.ember-tool .pt-k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.ember-tool .pt-card { padding: 10px; }
+.ember-tool .pt-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 8px 0; }
+.ember-tool .pt-bars i { flex: 1; display: block; }
+.ember-tool .pt-btn { display: inline-block; padding: 5px 10px; margin-top: 4px; font-size: 12px; font-weight: 600; }
+.ember-tool .pt-chip { display: inline-block; padding: 1px 8px; font-weight: 700; }
+.ember-tool .pt-grid td { text-align: center; font: 12px var(--mono); min-width: 52px; }
+.ember-tool .pt-grid td.low { text-decoration: line-through; opacity: .8; }
+.ember-tool .pt-grid td.same { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,.08) 6px 12px); }
+@media (max-width: 700px) { .ember-tool .pt-prevs { grid-template-columns: 1fr; } }
+
+/* Report Log Reader */
+.ember-tool button.rl-find { white-space: normal; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ember-tool .rl-tl { padding: 10px 12px; }
+.ember-tool .rl-lane, .ember-tool .rl-axis { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 10px; align-items: center; min-height: 24px; }
+.ember-tool .rl-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ember-tool .rl-track { position: relative; height: 18px; border-bottom: 1px dashed var(--border); }
+.ember-tool .rl-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2e9e5b; border: 1px solid var(--bg); vertical-align: middle; }
+.ember-tool .rl-track .rl-dot { position: absolute; top: 4px; margin-left: -5px; }
+.ember-tool .rl-dot.bad { background: var(--danger); }
+.ember-tool .rl-dot.bad.retried { background: #d98a00; }
+.ember-tool .rl-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.ember-tool .rl-key .rl-dot { margin: 0 4px 0 12px; }
+.ember-tool .rl-runs { max-height: 520px; overflow: auto; }
+.ember-tool .rl-runs tr.rl-bad td { color: var(--danger); }
+.ember-tool .rl-runs tr.rl-bad td .badge.warn { color: inherit; }
+.ember-tool .pt-chip::before { content: "Aa"; }
+
+/* ---- One heading style (v2.6.1): every section band in a tool looks like CanonHeading:
+   sentence case, no letter spacing, no side bar, muted text on the panel colour ---- */
+main.ember-tool h2:not(.ph h2):not(dialog h2):not(.pp-head h2) {
+  margin: 2rem 0 0; padding: 8px var(--canon-panel-padding); border: 0;
+  background: var(--canon-heading-background); color: var(--canon-muted-foreground);
+  font-family: var(--canon-font); font-size: var(--canon-text-footnote); font-weight: var(--canon-weight-semibold);
+  letter-spacing: normal; text-transform: none; line-height: 1.3;
+}
+/* small group labels inside tools follow the same rule */
+.ember-tool .stepname, .ember-tool .erd-stats span, .ember-tool .fc-pal .ph, .ember-tool .fc-keyprops h3,
+.pp-tool .pp-list .grp, .ember-tool .pp-nav .grp, .ember-tool.pp-tool .card .k, .ember-tool .pt-k {
+  text-transform: none; letter-spacing: normal; font-weight: var(--canon-weight-semibold); font-size: var(--canon-text-footnote);
+}
+
+/* ---- Plain buttons in pop-up windows and Project Planner toolbars, drawn like CanonButton (v2.6.1) ---- */
+dialog.pp-dlg .dlg-acts button, dialog.offl button:not(.dlg-x),
+.pp-tool .filters button, .pp-tool .acts button, .pp-tool .dcard .acts button, .pp-tool .fc .acts button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+  min-height: var(--canon-control-height); padding: 8px 12px; margin: 0;
+  border: var(--canon-hairline) solid var(--canon-border); border-radius: 0;
+  background: var(--canon-card); color: var(--canon-foreground);
+  font-family: var(--canon-font); font-size: var(--canon-text-body); font-weight: var(--canon-weight-medium); line-height: 1.3;
+  cursor: pointer; transition: background var(--canon-release-duration);
+}
+.pp-tool .dcard .acts button, .pp-tool .fc .acts button, dialog.offl .offl-act button { min-height: 36px; padding: 6px 10px; font-size: var(--canon-text-subheadline); }
+dialog.pp-dlg .dlg-acts button.primary, dialog.offl button.primary, .pp-tool .filters button.primary, .pp-tool .acts button.primary {
+  background: var(--canon-primary); border-color: var(--canon-primary); color: var(--canon-primary-foreground); font-weight: var(--canon-weight-semibold);
+}
+@media (hover: hover) {
+  dialog.pp-dlg .dlg-acts button:hover:enabled, dialog.offl button:not(.dlg-x):hover:enabled,
+  .pp-tool .filters button:hover:enabled, .pp-tool .acts button:hover:enabled { background: var(--canon-accent-bg); border-color: var(--canon-border); transition-duration: var(--canon-press-duration); }
+  dialog.pp-dlg .dlg-acts button.primary:hover:enabled, dialog.offl button.primary:hover:enabled,
+  .pp-tool .filters button.primary:hover:enabled, .pp-tool .acts button.primary:hover:enabled {
+    background: color-mix(in srgb, var(--canon-primary), var(--canon-primary-foreground) var(--canon-filled-hover-mix)); border-color: var(--canon-primary);
+  }
+}
+dialog.pp-dlg .dlg-acts button:active:enabled, dialog.offl button:not(.dlg-x):active:enabled,
+.pp-tool .filters button:active:enabled, .pp-tool .acts button:active:enabled { opacity: .75; }
+dialog.pp-dlg .dlg-acts button:focus-visible, dialog.offl button:focus-visible,
+.pp-tool .filters button:focus-visible, .pp-tool .acts button:focus-visible { outline: 2px solid var(--canon-primary); outline-offset: -2px; }
+dialog.pp-dlg .dlg-acts button:disabled, dialog.offl button:disabled, .pp-tool .filters button:disabled, .pp-tool .acts button:disabled {
+  color: color-mix(in srgb, var(--canon-foreground) 40%, transparent); cursor: default;
+}
+dialog.pp-dlg .dlg-acts button.primary:disabled, dialog.offl button.primary:disabled { background: var(--canon-muted); border-color: var(--canon-border); }
+/* window titles: sentence case in the normal text colour, like CanonDialog's title */
+dialog.pp-dlg h2, dialog.offl h2, .ember-tool dialog h2 { text-transform: none; letter-spacing: normal; color: var(--canon-foreground); font-size: 18px; font-weight: var(--canon-weight-semibold); }
+
+/* RDL Report Editor (rdl-editor). The editor's own styles, scoped to .rdl-ed and coloured from the site theme. */
+.rdl-ed{--re-desk:color-mix(in srgb,var(--canon-muted),var(--canon-foreground) 10%);--re-panel:var(--canon-muted);--re-field:var(--canon-card);--re-ink:var(--canon-foreground);--re-dim:var(--canon-muted-foreground);--re-line:var(--canon-border);--re-red:var(--canon-primary);--re-redt:var(--link);--re-hit:var(--canon-accent-bg);
+ background:var(--re-desk);color:var(--re-ink);font:14px/1.4 var(--canon-font);display:flex;flex-direction:column;overflow:hidden;
+ height:max(560px,calc(100dvh - 9rem));border:1px solid var(--re-line);margin-top:1rem}
+.rdl-ed *{box-sizing:border-box;min-width:0}
+.rdl-ed [hidden]{display:none!important}
+.rdl-ed button,.rdl-ed input,.rdl-ed select,.rdl-ed textarea{font:inherit;color:inherit}
+.rdl-ed button{background:var(--re-field);border:1px solid var(--re-line);border-radius:3px;min-height:32px;padding:4px 10px;cursor:pointer}
+.rdl-ed button:hover:not(:disabled){background:var(--re-hit)}
+.rdl-ed button:disabled{opacity:.45;cursor:default}
+.rdl-ed button.main{background:var(--re-ink);color:var(--re-field);border-color:var(--re-ink)}
+.rdl-ed input:not([type=checkbox]),.rdl-ed select,.rdl-ed textarea{background:var(--re-field);border:1px solid var(--re-line);border-radius:3px;min-height:32px;padding:4px 7px;width:100%}
+.rdl-ed input[type=checkbox]{accent-color:var(--re-red);width:17px;height:17px;margin:0;flex:none}
+.rdl-ed :focus-visible{outline:2px solid var(--re-red);outline-offset:1px}
+.rdl-ed h2,.rdl-ed h3{font:600 15px/1.2 var(--canon-font);margin:0}
+.rdl-ed .mono{font:13px/1.5 ui-monospace,Consolas,Menlo,monospace}
+.rdl-ed .row{display:flex;gap:6px;align-items:center}
+.rdl-ed .wrap{flex-wrap:wrap}
+.rdl-ed .grow{flex:1}
+.rdl-ed .dim{color:var(--re-dim)}
+@media(pointer:coarse){.rdl-ed button,.rdl-ed input:not([type=checkbox]),.rdl-ed select{min-height:44px}
+.rdl-ed input,.rdl-ed select,.rdl-ed textarea{font-size:16px!important}
+}
+@media (prefers-reduced-motion:reduce){.rdl-ed *,.rdl-ed *::before,.rdl-ed *::after{animation:none!important;transition:none!important}
+}
+.rdl-ed #re-top{background:#0c0e10;color:#fff;padding:7px 12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rdl-ed #re-top .re-title{font:600 17px/1 var(--canon-font);margin:0 8px 0 0;white-space:nowrap}
+.rdl-ed #re-top button{background:transparent;border-color:#4a535b;color:#fff}
+.rdl-ed #re-top button:hover:not(:disabled){background:#2a3138}
+.rdl-ed #re-top button.main{background:var(--re-red);border-color:var(--re-red)}
+.rdl-ed #re-fname{width:auto;flex:1 1 130px;max-width:300px;background:transparent;color:#fff;border-color:#4a535b}
+.rdl-ed #re-tools{background:var(--re-panel);border-bottom:1px solid var(--re-line);padding:5px 12px;display:flex;gap:5px;align-items:center;overflow-x:auto}
+.rdl-ed #re-tools>*{flex:none}
+.rdl-ed #re-tools button[aria-pressed=true]{background:var(--re-red);color:#fff;border-color:var(--re-red)}
+.rdl-ed #re-tools select{width:auto}
+.rdl-ed #re-tools i{width:1px;height:22px;background:var(--re-line);margin:0 4px}
+.rdl-ed #re-tools label{display:flex;gap:6px;align-items:center}
+.rdl-ed .re-main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/250px minmax(0,1fr) 310px}
+.rdl-ed .re-aside{background:var(--re-panel);overflow:auto;border-inline:1px solid var(--re-line)}
+.rdl-ed #re-left{grid-column:1;padding:10px}
+.rdl-ed #re-mid{grid-column:2;display:flex;flex-direction:column;position:relative}
+.rdl-ed #re-right{grid-column:3;display:flex;flex-direction:column;overflow:hidden}
+.rdl-ed #re-tabs{display:flex;background:var(--re-hit);flex:none}
+.rdl-ed #re-tabs button{flex:auto;font-size:13px;border:0;border-radius:0;background:transparent;padding:4px 4px;min-height:38px}
+.rdl-ed #re-tabs button[aria-selected=true]{background:var(--re-panel);font-weight:600;box-shadow:inset 0 3px var(--re-red)}
+.rdl-ed #re-tData{display:none}
+.rdl-ed .pane{overflow:auto;padding:10px;flex:1}
+@media(max-width:1100px){.rdl-ed .re-main{grid-template-columns:minmax(0,1fr) 300px}
+.rdl-ed #re-mid{grid-column:1;grid-row:1}
+.rdl-ed #re-right{grid-column:2;grid-row:1}
+.rdl-ed #re-left{grid-column:2;grid-row:1;margin-top:39px;z-index:2;display:none}
+.rdl-ed .re-main.data #re-left{display:block}
+.rdl-ed #re-tData{display:block}
+}
+@media(max-width:620px){.rdl-ed .re-main{grid-template:minmax(0,1.1fr) minmax(0,1fr)/minmax(0,1fr)}
+.rdl-ed #re-right,.rdl-ed #re-left{grid-column:1;grid-row:2}
+.rdl-ed #re-right{border-top:2px solid var(--re-ink)}
+.rdl-ed #re-top .re-title{flex-basis:100%}
+.rdl-ed #re-fname{max-width:none}
+}
+.rdl-ed #re-left h3,.rdl-ed .pane h3{margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.rdl-ed #re-left h3:first-child,.rdl-ed .pane h3:first-child{margin-top:0}
+.rdl-ed h3 button{min-height:26px;padding:1px 8px;font:13px var(--canon-font)}
+.rdl-ed .tree{display:block;width:100%;text-align:start;border:0;background:transparent;min-height:28px;padding:3px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdl-ed .tree.on{background:var(--re-red);color:#fff}
+.rdl-ed .fld{cursor:grab;padding-left:22px}
+.rdl-ed summary{cursor:pointer;padding:3px 0}
+.rdl-ed summary button{min-height:24px;padding:0 7px;float:right;font-size:13px}
+.rdl-ed .f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:5px}
+.rdl-ed .f>span{font-size:13px;color:var(--re-dim)}
+.rdl-ed .f .row{gap:3px}
+.rdl-ed .f .row button{padding:2px 7px;flex:none}
+.rdl-ed input.sw{width:34px!important;padding:2px!important;flex:none}
+.rdl-ed .acts{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.rdl-ed .acts button{font-size:13px;min-height:30px;padding:3px 8px}
+.rdl-ed .hit{border-top:1px solid var(--re-line);padding:8px 0}
+.rdl-ed .hit p{margin:2px 0;overflow-wrap:anywhere}
+.rdl-ed .err{color:var(--re-redt);font-weight:600}
+.rdl-ed #re-stage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y}
+.rdl-ed #re-paper{position:relative;margin:34px 60px 120px 48px;width:max-content}
+.rdl-ed #re-ruler{position:absolute;top:-24px;left:0;height:16px;overflow:visible;color:var(--re-dim)}
+.rdl-ed .sec{position:relative;margin-bottom:26px}
+.rdl-ed .band{position:relative;background:#fff;color:#000;outline:1px solid #8d989f}
+.rdl-ed .band.over{box-shadow:inset 0 0 0 2px var(--re-red)}
+.rdl-ed .band.sel{outline:2px solid var(--re-red)}
+.rdl-ed .bl{font-size:13px;color:var(--re-ink);padding:5px 0 2px;cursor:pointer;border:0;background:none;min-height:0;display:block}
+.rdl-ed .bh{height:8px;cursor:ns-resize;touch-action:none}
+.rdl-ed .bh:hover,.rdl-ed .bw:hover{background:var(--re-red)}
+.rdl-ed .bw{position:absolute;right:-9px;top:0;width:8px;height:100%;cursor:ew-resize;touch-action:none}
+.rdl-ed .edge{position:absolute;top:0;bottom:0;border-left:1px dashed #c01a10;pointer-events:none;z-index:3}
+.rdl-ed .edge b{position:absolute;bottom:-18px;right:4px;font:13px var(--canon-font);color:var(--re-redt);white-space:nowrap}
+.rdl-ed .it{position:absolute;touch-action:none}
+.rdl-ed .it.sel{outline:2px solid var(--re-red);z-index:4}
+.rdl-ed .tb{display:flex;flex-direction:column;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;width:100%;height:100%;line-height:1.17;font-size:0}
+.rdl-ed .gl{box-shadow:inset 0 0 0 .5px #c6ced4}
+.rdl-ed .ph{display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(45deg,#f1f4f6 0 8px,#e3e8ec 8px 16px);color:#333;width:100%;height:100%;font-size:13px;overflow:hidden;border:1px solid #a3adb5}
+.rdl-ed .cell{position:absolute}
+.rdl-ed .cell>.it{width:100%!important;height:100%!important;left:0!important;top:0!important}
+.rdl-ed .hd{position:absolute;width:10px;height:10px;background:#fff;border:2px solid var(--re-red);z-index:6;touch-action:none}
+@media(pointer:coarse){.rdl-ed .hd{width:18px;height:18px}
+}
+.rdl-ed .cb,.rdl-ed .rb,.rdl-ed .cn{position:absolute;background:#d5dbe0;border:1px solid #7f8b94;color:#111;font:13px/16px var(--canon-font);text-align:center;cursor:pointer;z-index:5;overflow:visible;user-select:none}
+.rdl-ed .cb.on,.rdl-ed .rb.on{background:var(--re-red);color:#fff}
+.rdl-ed .cn{cursor:move;touch-action:none}
+.rdl-ed .cs{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.rdl-ed .rs{position:absolute;bottom:-4px;left:0;height:8px;width:100%;cursor:row-resize;z-index:6;touch-action:none}
+.rdl-ed .guide{position:absolute;background:var(--re-red);z-index:9;pointer-events:none}
+.rdl-ed #re-edit{position:absolute;z-index:20;min-height:24px;resize:both;border:2px solid var(--re-red);background:#fff;color:#000;border-radius:0;padding:2px 4px}
+.rdl-ed #re-crumb{flex:none;background:var(--re-panel);border-top:1px solid var(--re-line);padding:3px 10px;display:flex;gap:3px;align-items:center;overflow-x:auto;white-space:nowrap;font-size:13px}
+.rdl-ed #re-crumb>*{flex:none}
+.rdl-ed #re-crumb button{border:0;background:transparent;min-height:26px;padding:1px 6px}
+.rdl-ed #re-crumb span:last-child{margin-left:auto;padding-left:12px}
+.rdl-ed #re-xmlw{flex:1;display:flex;flex-direction:column;background:var(--re-field)}
+.rdl-ed #re-xml{flex:1;border:0;border-radius:0;resize:none;white-space:pre;tab-size:2}
+.rdl-ed #re-menu{position:fixed;z-index:50;background:var(--re-field);border:1px solid var(--re-ink);display:flex;flex-direction:column;max-height:80vh;overflow:auto}
+.rdl-ed #re-menu button{border:0;text-align:start;border-radius:0}
+.rdl-ed #re-toast{position:fixed;inset:auto auto 44px 50%;margin:0;transform:translateX(-50%);background:#0c0e10;color:#fff;padding:9px 16px;border-radius:3px;z-index:60;max-width:90vw;border:1px solid #4a535b}
+.rdl-ed dialog{border:1px solid var(--re-ink);border-radius:4px;background:var(--re-panel);color:var(--re-ink);width:min(720px,94vw);max-height:92vh;padding:16px;overflow:auto}
+.rdl-ed dialog::backdrop{background:#0009}
+.rdl-ed dialog h2{font-size:20px;margin-bottom:12px}
+.rdl-ed dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.rdl-ed dialog .f{grid-template-columns:120px minmax(0,1fr)}
+.rdl-ed dialog table{width:100%;border-collapse:collapse}
+.rdl-ed dialog th{text-align:start;font-weight:500;color:var(--re-dim);font-size:13px}
+.rdl-ed dialog td{padding:2px 2px 2px 0}
+.rdl-ed .picks{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto;margin:6px 0}
+.rdl-ed .picks button{min-height:28px;font-size:13px;padding:2px 7px}
+
+
+/* site fit-ups: the top bar and toast take the theme, not black; site heading, table and details styles stay out */
+.rdl-ed #re-top{background:var(--re-panel);color:var(--re-ink);border-bottom:1px solid var(--re-line)}
+.rdl-ed #re-top button{border-color:var(--re-line);color:var(--re-ink);background:var(--re-field)}
+.rdl-ed #re-top button:hover:not(:disabled){background:var(--re-hit)}
+.rdl-ed #re-top button.main,.rdl-ed button.main{background:var(--re-red);border-color:var(--re-red);color:var(--canon-primary-foreground)}
+.rdl-ed #re-fname{background:var(--re-field);color:var(--re-ink);border-color:var(--re-line)}
+.rdl-ed #re-tools button[aria-pressed=true],.rdl-ed .tree.on,.rdl-ed .cb.on,.rdl-ed .rb.on{color:var(--canon-primary-foreground)}
+.rdl-ed #re-toast{background:var(--re-ink);color:var(--canon-background);border-color:var(--re-ink)}
+.rdl-ed .edge{border-left-color:var(--re-red)}
+main.ember-tool div.rdl-ed h2,main.ember-tool div.rdl-ed h3{margin:0;padding:0;background:none;border:0;text-transform:none;letter-spacing:normal;color:var(--re-ink);font-family:var(--canon-font)}
+main.ember-tool div.rdl-ed .pane h3,main.ember-tool div.rdl-ed #re-left h3{margin:14px 0 6px}
+main.ember-tool div.rdl-ed .pane h3:first-child,main.ember-tool div.rdl-ed #re-left h3:first-child{margin-top:0}
+main.ember-tool div.rdl-ed dialog h2{margin-bottom:12px}
+.rdl-ed details{margin:0;border:0;padding:0}
+.rdl-ed th{text-transform:none;letter-spacing:normal;background:none;border:0}
+.rdl-ed table{margin:0}
+.rdl-ed mark{background:var(--canon-accent-bg);color:var(--re-ink)}
+.ember-tool.rdl-page{max-width:none}
+.rdl-ed .dsrow{position:relative}
+.rdl-ed .dsbtns{position:absolute;top:0;right:0;display:flex;gap:3px}
+.rdl-ed .dsbtns button{min-height:24px;padding:0 7px;font-size:13px}
+.rdl-ed .dsrow summary{padding-right:80px}

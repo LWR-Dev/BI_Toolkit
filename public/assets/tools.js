@@ -22,6 +22,10 @@ window.TOOL_ICONS = {
   "safe-change": '<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   "ontrack-builder": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 13h5M7 16h8"/><path d="M16 12.5l1.5 1.5-1.5 1.5"/>',
   "rdl-datasets": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3v5h5"/><path d="M14 3l5 5v4"/><path d="M15 19h6M18 16l3 3-3 3"/><path d="M8 12h5M8 16h3"/>',
+  "fake-learners": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6"/><path d="M16.5 4.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
+  "palette-theme": '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.8C21 6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
+  "report-log": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M7.5 13h2l1.5-3 2 6 1.5-3h2"/>',
+  "rdl-editor": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M14 3v6h6"/><path d="M20 9v3"/><path d="M8 13h5M8 17h3"/><path d="M19.4 14.6l1.9 1.9-5.6 5.6H13.8v-1.9z"/>',
   "password": '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3"/><path d="M17 6l3 3M14.5 8.5l2.5 2.5"/>'
 };
 // Tool list. Add one entry per tool; the hub builds itself from this.
@@ -64,6 +68,9 @@ window.TOOLS = [
   { cat: "EBS & ILR", icon: "#", name: "Learner Digit Checker", path: "tools/learner-digit-checker/index.html", svg: "learner-digit-checker",
     desc: "Check ULN check digits, NI numbers, postcodes and UKPRNs against ILR rules, with a cleaned-up list.",
     tags: ["ILR", "ULN", "NINO", "postcode", "UKPRN", "data quality"] },
+  { cat: "EBS & ILR", icon: "FL", name: "Fake Learner Generator", path: "tools/fake-learners/index.html", svg: "fake-learners",
+    desc: "Made-up learners for testing and demos: names, valid ULNs, DOBs to match the age band, courses, maths and English, attendance and support flags. CSV, Excel, SQL or JSON; same seed, same learners.",
+    tags: ["test data", "fake", "dummy", "synthetic", "learners", "ILR", "ULN", "demo", "interview", "sample data", "generator"] },
   { cat: "EBS & ILR", icon: "OB", name: "Ontrack Page Builder", path: "tools/ontrack-builder/index.html", svg: "ontrack-builder",
     desc: "Build a Screen Designer CustomHTML script from rules: defaults, show/hide, required, locks, ULN/NI checks, grid colours, banners, buttons and after-save steps. Includes F12 helpers and a test plan.",
     tags: ["ontrack", "screen designer", "customhtml", "javascript", "default", "validation", "show hide", "16-18", "age"] },
@@ -71,7 +78,7 @@ window.TOOLS = [
     desc: "Field name to jQuery selectors (input, hidden twin, read-only text) and ready-made Screen Designer snippets.",
     tags: ["EBS", "Ontrack", "Screen Designer", "jQuery", "javascript"] },
   { cat: "Reporting", icon: "RDL", name: "SSRS Report Inspector", path: "tools/rdl-inspector/index.html", svg: "rdl-inspector",
-    desc: "Open an .rdl: datasets and SQL, parameters, every expression, page fit, unknown/unused fields and self-referencing LookupSet.",
+    desc: "Open an .rdl: datasets and SQL, parameters, every expression, page fit (blank pages, Word limits, compare with A4 or your template), unknown/unused fields and self-referencing LookupSet.",
     tags: ["SSRS", "rdl", "report", "LookupSet"] },
   { cat: "Reporting", icon: "RP", name: "Report Datasets to Project", path: "tools/rdl-datasets/index.html", svg: "rdl-datasets",
     desc: "Upload .rdl reports and copy their dataset queries into a Project Planner project or straight into any GitHub repo, with report parameters as DECLARE lines.",
@@ -79,9 +86,18 @@ window.TOOLS = [
   { cat: "Reporting", icon: "EXP", name: "SSRS Expression Checker", path: "tools/ssrs-expressions/index.html", svg: "ssrs-expressions",
     desc: "Check SSRS expressions (or every expression in an .rdl) for VB mistakes: IIf traps, = Nothing, + on text, mm vs MM, LookupSet, scope and more.",
     tags: ["SSRS", "expression", "VB", "IIf", "rdl"] },
+  { cat: "Reporting", icon: "RE", name: "RDL Report Editor", path: "tools/rdl-editor/index.html", svg: "rdl-editor",
+    desc: "Edit an SSRS .rdl in the browser, like Report Builder in a tab: drag and size items, edit expressions, datasets, SQL and parameters, find and replace, checks and raw XML, then save the file.",
+    tags: ["ssrs", "rdl", "report builder", "editor", "edit report", "layout", "tablix", "expressions", "dataset", "parameters", "xml", "designer"] },
+  { cat: "Reporting", icon: "LOG", name: "Report Log Reader", path: "tools/report-log/index.html", svg: "report-log",
+    desc: "Paste rows from a report execution log (SSRS ExecutionLog3 or your own log table): timeline, failures per report, failed-then-worked retries after a deploy, bursts and slow runs.",
+    tags: ["ssrs", "execution log", "executionlog3", "report log", "errors", "failures", "deploy", "recompile", "timing", "print", "troubleshoot"] },
   { cat: "Reporting", icon: "XL", name: "Excel to SSRS Width Converter", path: "tools/excel-to-ssrs/index.html", svg: "excel-to-ssrs",
     desc: "Excel column widths and row heights to cm / in / px for SSRS, based on the workbook's default font.",
     tags: ["SSRS", "Excel"] },
+  { cat: "Reporting", icon: "PT", name: "Palette to Theme", path: "tools/palette-theme/index.html", svg: "palette-theme",
+    desc: "Paste a colour palette: get SCSS / CSS variables with a dark mode, a Power BI report theme, SSRS chart colours and a WCAG contrast check.",
+    tags: ["colours", "colors", "palette", "brand", "theme", "scss", "css", "dark mode", "power bi", "ssrs", "contrast", "accessibility", "wcag"] },
   { cat: "Diagrams", icon: "ER", name: "ERD Builder", path: "tools/erd-builder/index.html", svg: "erd-builder",
     desc: "Build your own ERD from a short list of tables, columns and links, then drag boxes into place. Import CREATE TABLE, Mermaid or Schema Map tables; export SVG, PDF, PNG, Mermaid or SQL.",
     tags: ["ERD", "entity relationship", "diagram", "tables", "schema", "data model", "crow's foot", "mermaid", "create table"] },
@@ -100,8 +116,25 @@ window.TOOLS = [
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.5.2";
+window.BITK_VERSION = "2.7.0";
 window.CHANGELOG = [
+  { v: "2.7.0", date: "16 Dec 2026", title: "RDL Report Editor", items: [
+    "New: RDL Report Editor. Edit an SSRS .rdl in the browser, like Report Builder in a tab: drag and size items, edit expressions, datasets, SQL and parameters, find and replace, run checks or edit the XML, then save the file. Parts it doesn't know are kept as they are"
+  ] },
+  { v: "2.6.2", date: "15 Dec 2026", title: "New logo", items: [
+    "New penguin logo: a waving penguin in a circle. It's in the sidebar, the browser tab and the home screen icon, and takes the colour of the theme you pick"
+  ] },
+  { v: "2.6.1", date: "15 Dec 2026", title: "Closer to the Canon kit", items: [
+    "Section headings in every tool now use one style, the Canon heading band: sentence case, no letter spacing, no side bar. Small group labels and window titles follow the same rule",
+    "Buttons in pop-up windows and on Project Planner toolbars are drawn like Canon buttons: same height, font, hover and focus"
+  ] },
+  { v: "2.6.0", date: "15 Dec 2026", title: "Four new tools and Make offline", items: [
+    "New: Fake Learner Generator. Made-up learners with ULNs that pass the check digit, DOBs to match the age band, courses, maths and English, attendance and support flags; CSV, Excel, SQL or JSON, and the same seed always gives the same learners",
+    "New: Palette to Theme. Paste a palette to get SCSS / CSS variables with a dark mode, a Power BI theme (light and dark), SSRS chart colours and a WCAG contrast check",
+    "New: Report Log Reader. Paste report execution log rows to see failures per report on a timeline, failures that worked on a retry after a deploy or recompile, bursts across reports and slow runs",
+    "Previs: Make offline builds jQuery, stylesheets and images a page loads from the internet into the file, so it works in the sealed frame. It opens by itself when you add a file that needs it (Project Planner) and from Paste HTML (Previs Builder)",
+    "SSRS Report Inspector: compare the page with A4 or your own template's size and margins, plus new checks for empty space under the body, header and footer widths, Word's page size limit, columns and pages that would fit in landscape"
+  ] },
   { v: "2.5.2", date: "15 Dec 2026", title: "Project Planner fix", items: [
     "Fixed: a project's SQL tab could show an empty list when a query had no name (for example one saved from the SQL Checker without a name). Queries now get a name from their first line",
     "Older or hand-edited project files are tidied when loaded, and a tab that still can't be shown now says so instead of going blank"

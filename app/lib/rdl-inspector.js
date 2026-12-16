@@ -70,6 +70,8 @@ function parse(text) {
       valid: vv ? (kid(vv, "DataSetReference") ? "from " + txt(kid(vv, "DataSetReference"), "DataSetName") : kids(kid(vv, "ParameterValues"), "ParameterValue").length + " fixed values") : "" });
   });
   r.code = txt(rep, "Code");
+  r.consume = /true/i.test(txt(rep, "ConsumeContainerWhitespace"));
+  r.breaks = all(rep, "PageBreak").filter(function (b) { return /Between|Start|End/i.test(txt(b, "BreakLocation")); }).length;
 
   // Sections (2010+: ReportSections/ReportSection; 2008: Body/Width/Page under Report)
   var secs = kid(rep, "ReportSections") ? kids(kid(rep, "ReportSections"), "ReportSection") : [rep];
@@ -78,10 +80,17 @@ function parse(text) {
     var sec = { n: i + 1, bodyW: toCm(txt(s, "Width")), bodyH: body ? toCm(txt(body, "Height")) : null,
       pageW: toCm(txt(page, "PageWidth")) || 21.59, pageH: toCm(txt(page, "PageHeight")) || 27.94,
       ml: toCm(txt(page, "LeftMargin")) || 0, mr: toCm(txt(page, "RightMargin")) || 0, mt: toCm(txt(page, "TopMargin")) || 0, mb: toCm(txt(page, "BottomMargin")) || 0,
-      defaults: !txt(page, "PageWidth"), cols: +txt(page, "Columns") || 1, itemsRight: 0, widest: "" };
+      defaults: !txt(page, "PageWidth"), cols: +txt(page, "Columns") || 1, colSpace: toCm(txt(page, "ColumnSpacing")) || 1.27, itemsRight: 0, widest: "", itemsBottom: 0, lowest: "",
+      hdrH: kid(page, "PageHeader") ? toCm(txt(kid(page, "PageHeader"), "Height")) || 0 : 0, ftrH: kid(page, "PageFooter") ? toCm(txt(kid(page, "PageFooter"), "Height")) || 0 : 0,
+      hdrW: 0, ftrW: 0 };
     if (body) kids(kid(body, "ReportItems")).forEach(function (it) {
-      var right = (toCm(txt(it, "Left")) || 0) + (toCm(txt(it, "Width")) || 0);
+      var right = (toCm(txt(it, "Left")) || 0) + (toCm(txt(it, "Width")) || 0), bottom = (toCm(txt(it, "Top")) || 0) + (toCm(txt(it, "Height")) || 0);
       if (right > sec.itemsRight) { sec.itemsRight = right; sec.widest = it.getAttribute("Name"); }
+      if (bottom > sec.itemsBottom) { sec.itemsBottom = bottom; sec.lowest = it.getAttribute("Name"); }
+    });
+    ["PageHeader", "PageFooter"].forEach(function (hf) {
+      var el = kid(page, hf); if (!el) return;
+      kids(kid(el, "ReportItems")).forEach(function (it) { var right = (toCm(txt(it, "Left")) || 0) + (toCm(txt(it, "Width")) || 0); if (hf === "PageHeader") sec.hdrW = Math.max(sec.hdrW, right); else sec.ftrW = Math.max(sec.ftrW, right); });
     });
     r.sections.push(sec);
   });
@@ -169,6 +178,20 @@ function analyse(r) {
     if (over > 0.005) add("warn", "Body is wider than the page" + (r.sections.length > 1 ? " (section " + s.n + ")" : ""),
       "Body " + f2(contentW) + " cm + margins " + f2(s.ml + s.mr) + " cm = " + f2(contentW + s.ml + s.mr) + " cm, but the page is " + f2(s.pageW) + " cm wide. PDF, Word and print exports will spill onto extra (often blank) pages. Reduce the body width by " + f2(over) + " cm" + (s.itemsRight > (s.bodyW || 0) ? " (the widest item is " + s.widest + ")" : "") + ", or the margins.", "sec-page");
     if (s.defaults) add("info", "Page size not set", "The report uses the default page size (US Letter, 8.5 × 11 in). For A4 set PageWidth 21cm and PageHeight 29.7cm.", "sec-page");
+    var sec = r.sections.length > 1 ? " (section " + s.n + ")" : "";
+    // Wider than portrait but would fit landscape
+    if (over > 0.005 && s.pageW < s.pageH && contentW * s.cols <= s.pageH - s.ml - s.mr) add("info", "It would fit on a landscape page" + sec, "The page is portrait (" + f2(s.pageW) + " × " + f2(s.pageH) + " cm). Swapping PageWidth and PageHeight gives " + f2(s.pageH - s.ml - s.mr) + " cm of usable width, which is enough for the " + f2(contentW) + " cm body.", "sec-page");
+    // Header / footer items wider than the page (usable = width between the margins, from above)
+    [["header", s.hdrW], ["footer", s.ftrW]].forEach(function (hf) { if (hf[1] > usable + 0.005) add("warn", "Page " + hf[0] + " is wider than the page" + sec, "Items in the page " + hf[0] + " reach " + f2(hf[1]) + " cm, but only " + f2(usable) + " cm fits between the margins. That can add blank pages on export.", "sec-page"); });
+    // Header + footer + margins leave little room
+    var bodyRoom = s.pageH - s.mt - s.mb - s.hdrH - s.ftrH;
+    if (bodyRoom < 3) add("warn", "Very little room left for the body" + sec, "Margins, page header and footer take " + f2(s.pageH - bodyRoom) + " cm of a " + f2(s.pageH) + " cm page, leaving " + f2(Math.max(0, bodyRoom)) + " cm per page for data.", "sec-page");
+    // Empty space under the last item
+    if (s.bodyH && s.itemsBottom && s.bodyH - s.itemsBottom > 0.5 && !r.consume) add("info", "Empty space at the bottom of the body" + sec, "The body is " + f2(s.bodyH) + " cm tall but the lowest item (" + s.lowest + ") ends at " + f2(s.itemsBottom) + " cm. That " + f2(s.bodyH - s.itemsBottom) + " cm of white space is kept on export and can push a blank page onto the end. Drag the body edge up to the last item, or set the report's ConsumeContainerWhitespace to True.", "sec-page", "<ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>  <!-- directly inside <Report> -->");
+    // Word can't go bigger than 22 inches
+    if (s.pageW > 55.88 || s.pageH > 55.88) add("warn", "Too big for Word" + sec, "Word pages can't be larger than 22 inches (55.88 cm). Export to Word will shrink or cut this " + f2(s.pageW) + " × " + f2(s.pageH) + " cm page.", "sec-page");
+    // Multi-column layout
+    if (s.cols > 1) { var need = contentW * s.cols + s.colSpace * (s.cols - 1); if (need > usable + 0.005) add("warn", "Columns don't fit" + sec, s.cols + " columns of " + f2(contentW) + " cm plus " + f2(s.colSpace) + " cm spacing need " + f2(need) + " cm, but only " + f2(usable) + " cm fits.", "sec-page"); }
   });
 
   // Stored procedure + multi-value parameter
@@ -229,6 +252,30 @@ function analyse(r) {
 }
 function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
 
+// ---------- Compare a section with a page template ----------
+var TEMPLATES = [
+  { id: "", name: "Off" },
+  { id: "a4p", name: "A4 portrait (1.5 cm margins)", w: 21, h: 29.7, ml: 1.5, mr: 1.5, mt: 1.5, mb: 1.5 },
+  { id: "a4l", name: "A4 landscape (1.5 cm margins)", w: 29.7, h: 21, ml: 1.5, mr: 1.5, mt: 1.5, mb: 1.5 },
+  { id: "custom", name: "My template" },
+];
+function fitTo(s, t) {
+  var usable = t.w - t.ml - t.mr, contentW = Math.max(s.bodyW || 0, s.itemsRight || 0), spare = usable - contentW;
+  var cmp = function (k, now, want) { return { k: k, now: f2(now) + " cm", want: f2(want) + " cm", diff: Math.abs(now - want) > 0.005 }; };
+  var rows = [
+    cmp("Page width", s.pageW, t.w), cmp("Page height", s.pageH, t.h),
+    cmp("Left margin", s.ml, t.ml), cmp("Right margin", s.mr, t.mr), cmp("Top margin", s.mt, t.mt), cmp("Bottom margin", s.mb, t.mb),
+    { k: "Body width", now: f2(contentW) + " cm", want: "up to " + f2(usable) + " cm", diff: spare < -0.005 },
+  ];
+  var hfW = Math.max(s.hdrW || 0, s.ftrW || 0);
+  if (hfW) rows.push({ k: "Header / footer items", now: "reach " + f2(hfW) + " cm", want: "up to " + f2(usable) + " cm", diff: hfW > usable + 0.005 });
+  var xml = "<Page>\n  <PageHeight>" + t.h + "cm</PageHeight>\n  <PageWidth>" + t.w + "cm</PageWidth>\n  <LeftMargin>" + t.ml + "cm</LeftMargin>\n  <RightMargin>" + t.mr + "cm</RightMargin>\n  <TopMargin>" + t.mt + "cm</TopMargin>\n  <BottomMargin>" + t.mb + "cm</BottomMargin>\n</Page>";
+  var verdict = spare < -0.005 ? "Body is " + f2(-spare) + " cm too wide for this template. Narrow it" + (s.itemsRight > (s.bodyW || 0) ? " (start with " + s.widest + ")" : "") + " to " + f2(usable) + " cm or less."
+    : rows.some(function (x) { return x.diff; }) ? "The body fits (" + f2(spare) + " cm to spare). Change the page settings marked below to match the template."
+    : "Matches the template, with " + f2(spare) + " cm to spare.";
+  return { rows: rows, xml: xml, ok: spare >= -0.005, verdict: verdict, usable: usable };
+}
+
 // ---------- Sample (made up) ----------
 var NS = 'xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner"';
 function tb(name, val, left, w) { return '<Textbox Name="' + name + '"><Paragraphs><Paragraph><TextRuns><TextRun><Value>' + val + '</Value></TextRun></TextRuns></Paragraph></Paragraphs>' + (left !== undefined ? '<Left>' + left + '</Left><Top>0cm</Top><Height>0.6cm</Height><Width>' + w + '</Width>' : '') + '</Textbox>'; }
@@ -267,4 +314,4 @@ var SAMPLE = '<?xml version="1.0" encoding="utf-8"?><Report ' + NS + '>' +
 
 // ---------- Wiring ----------
 
-export { parse, f2, decode, SAMPLE };
+export { parse, f2, decode, SAMPLE, TEMPLATES, fitTo };

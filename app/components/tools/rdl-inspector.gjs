@@ -13,10 +13,18 @@ import CanonDropZone from 'delphicanon/components/canon-drop-zone';
 import CanonCodeBlock from 'delphicanon/components/canon-code-block';
 import { Folder } from 'delphicanon/lib/control-icons';
 import ToolPage from '../tool-page';
-import { decode, f2, parse, SAMPLE } from 'bi-toolkit/lib/rdl-inspector';
+import { decode, f2, parse, SAMPLE, TEMPLATES, fitTo } from 'bi-toolkit/lib/rdl-inspector';
+import CanonRows from 'delphicanon/components/canon-rows';
+import CanonRow from 'delphicanon/components/canon-row';
+import CanonMenuCell from 'delphicanon/components/canon-menu-cell';
 import { loadScript, ROOT } from 'bi-toolkit/lib/site';
 
 const SEV = { error: 'bad', warn: 'warn', info: 'info' };
+const TPL_KEY = 'bitk.rdl.template';
+const TPL_FIELDS = [['w', 'Page width'], ['h', 'Page height'], ['ml', 'Left margin'], ['mr', 'Right margin'], ['mt', 'Top margin'], ['mb', 'Bottom margin']];
+function loadTpl() {
+  try { return JSON.parse(localStorage.getItem(TPL_KEY) || 'null'); } catch { return null; }
+}
 const cell = (v) => (v === undefined || v === null ? '' : String(v));
 
 export default class RdlInspector extends Component {
@@ -29,6 +37,24 @@ export default class RdlInspector extends Component {
   @tracked filter = '';
 
   folder = Folder;
+  @tracked tplId = (loadTpl() || {}).id || '';
+  @tracked my = { w: 29.7, h: 21, ml: 1, mr: 1, mt: 1, mb: 1, ...((loadTpl() || {}).my || {}) };
+  tplItems = TEMPLATES.map((t) => t.name);
+  get tplIndex() { return Math.max(0, TEMPLATES.findIndex((t) => t.id === this.tplId)); }
+  saveTpl() { try { localStorage.setItem(TPL_KEY, JSON.stringify({ id: this.tplId, my: this.my })); } catch { /* storage off */ } }
+  setTpl = (i) => { this.tplId = TEMPLATES[i].id; this.saveTpl(); };
+  setMy = (k, v) => { const n = parseFloat(String(v).replace(',', '.')); if (!isNaN(n) && n >= 0) { this.my = { ...this.my, [k]: n }; this.saveTpl(); } };
+  get myFields() { return TPL_FIELDS.map(([k, t]) => ({ k, t, v: String(this.my[k]) })); }
+  get isCustom() { return this.tplId === 'custom'; }
+  get tpl() {
+    if (!this.tplId) return null;
+    return this.tplId === 'custom' ? { name: 'My template', ...this.my } : TEMPLATES.find((t) => t.id === this.tplId);
+  }
+  get fits() {
+    const t = this.tpl;
+    if (!t || !this.R) return [];
+    return this.R.sections.map((s) => ({ n: s.n, multi: this.R.sections.length > 1, ...fitTo(s, t) }));
+  }
 
   boot = modifier(() => {
     loadScript('assets/ssrs-expr.js').then(() => {
@@ -157,7 +183,7 @@ export default class RdlInspector extends Component {
         <ol>
           <li>Drop an <code>.rdl</code> file below (from your Visual Studio / Report Builder project, or downloaded from the report server). You can also paste the XML.</li>
           <li>Start with <strong>What to look at</strong>; problems that break or slow the report come first. Click one to jump to the related section.</li>
-          <li><strong>Page layout</strong> draws the page, margins and body to scale, so you can see why an export spills onto extra pages.</li>
+          <li><strong>Page layout</strong> draws the page, margins and body to scale, so you can see why an export spills onto extra pages. <strong>Compare with a template</strong> checks it against A4 or your own template's page size and margins.</li>
           <li>Each <strong>dataset</strong> shows its SQL, query parameters and fields; unused fields are struck through. <strong>Check SQL</strong> opens that query in the SQL Checker in a new tab.</li>
           <li><strong>Expressions</strong> lists every expression with where it lives (e.g. Tablix1 › Textbox12). Use the filter to find all uses of a field or parameter.</li>
         </ol>
@@ -212,6 +238,25 @@ export default class RdlInspector extends Component {
               </div>
             </div>
           {{/each}}
+
+          <div class="frame rdl-tpl" data-test-tpl>
+            <CanonRows>
+              <CanonRow @title="Compare with a template" @detail="A4, or your own report template's page settings" @form="flush"><CanonMenuCell @items={{this.tplItems}} @selected={{this.tplIndex}} @label="Template" @onChange={{this.setTpl}} /></CanonRow>
+              {{#if this.isCustom}}
+                {{#each this.myFields as |f|}}
+                  <CanonRow @title={{f.t}} @detail="cm" @form="flush"><CanonTextCell @value={{f.v}} @onChange={{fn this.setMy f.k}} /></CanonRow>
+                {{/each}}
+              {{/if}}
+            </CanonRows>
+            {{#each this.fits as |x|}}
+              {{#if x.multi}}<div class="muted">Section {{x.n}}</div>{{/if}}
+              <p class={{if x.ok "ok" "warn"}} data-test-verdict>{{x.verdict}}</p>
+              <table class="kv rdl-cmp"><thead><tr><th></th><th>This report</th><th>Template</th></tr></thead>
+                <tbody>{{#each x.rows as |r|}}<tr class={{if r.diff "baddish"}}><td>{{r.k}}</td><td>{{r.now}}</td><td>{{r.want}}</td></tr>{{/each}}</tbody>
+              </table>
+              <details><summary>Page settings as RDL XML</summary><CanonCodeBlock @code={{x.xml}} @language="xml" /></details>
+            {{/each}}
+          </div>
 
           <h2 id="sec-ds">Datasets</h2>
           {{#each this.dsets as |x|}}

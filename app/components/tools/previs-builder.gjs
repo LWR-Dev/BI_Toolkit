@@ -14,6 +14,7 @@ import CanonSwitch from 'delphicanon/components/canon-switch';
 import CanonHeading from 'delphicanon/components/canon-heading';
 import CanonButton from 'delphicanon/components/canon-button';
 import ToolPage from '../tool-page';
+import { scan as offScan, openOffline } from 'bi-toolkit/lib/offline-html';
 import Remount from '../remount';
 import {
   PARTS, PALETTES, LAYOUTS, areasFor, newPart, newScreen, newBoard, uid, boardHtml, aiPrompt, htmlFromReply, titleFromHtml,
@@ -540,6 +541,18 @@ export default class PrevisBuilder extends Component {
   get sealedPaste() {
     return sealed(this.pastedHtml);
   }
+  get pastedExternal() {
+    return this.pastedHtml ? offScan(this.pastedHtml).length : 0;
+  }
+  get offText() {
+    const n = this.pastedExternal;
+    return 'This page loads ' + n + (n === 1 ? ' thing' : ' things') + ' from the internet (scripts, styles or images).';
+  }
+  makeOffline = () => {
+    const h = this.pastedHtml;
+    if (!h) return;
+    openOffline({ html: h, name: this.pastedTitle, saveText: 'Use this version', onSave: (nh) => { this.pasted = nh; this.pasteErr = ''; } });
+  };
   dlPasted = () => {
     const h = this.pastedHtml;
     if (!h) return (this.pasteErr = "Couldn't find any HTML in what you pasted.");
@@ -721,6 +734,9 @@ export default class PrevisBuilder extends Component {
                 <CanonTextArea @value={{this.pasted}} @height={{120}} @placeholder="<!DOCTYPE html>…" @onChange={{this.setPasted}} spellcheck="false" data-test-paste />
                 {{#if this.pastedHtml}}
                   <div class="pv-sealed"><iframe title="Pasted previs" sandbox={{this.sandbox}} srcdoc={{this.sealedPaste}} data-test-sealed></iframe></div>
+                  {{#if this.pastedExternal}}
+                    <div class="warn pv-offnote" data-test-offnote>{{this.offText}} They won't load here or in a project. <CanonButton @text="Make offline…" @onClick={{this.makeOffline}} /></div>
+                  {{/if}}
                   {{#if this.projects.length}}
                     <CanonRows><CanonRow @title="Save to project" @form="flush"><CanonMenuCell @items={{this.projectNames}} @selected={{this.projIdx}} @label="Project" @onChange={{this.setProj}} /></CanonRow></CanonRows>
                   {{/if}}

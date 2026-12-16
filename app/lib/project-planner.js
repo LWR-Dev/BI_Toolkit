@@ -3,6 +3,7 @@
 // (app/components/tools/project-planner.gjs).
 /* eslint-disable */
 import { putBlob, getBlob, delBlob, boardHtml, sealed, SANDBOX, putHtml, getHtml, delHtml, readStore as pvRead, writeStore as pvWrite, uid as pvUid, newBoard as pvNew, htmlFromReply, titleFromHtml } from "./previs";
+import { scan as offScan, openOffline } from "./offline-html";
 export function mount(hooks) {
   var offs = [];
   function __on(t, e, f, o) { t.addEventListener(e, f, o); offs.push(function () { t.removeEventListener(e, f, o); }); }
@@ -1112,7 +1113,20 @@ function mountInner(hooks, __on) {
   }
   function pvAddHtml(p, name, html) {
     var now = new Date().toISOString(), e = { id: id("v"), kind: "html", name: name || titleFromHtml(html, "Previs"), size: html.length, added: now, updated: now };
-    return putHtml(e.id, html).then(function () { p.previs = p.previs || []; p.previs.push(e); touch(p); render(); return e; }, function () { alert("Couldn't store that file in this browser."); });
+    return putHtml(e.id, html).then(function () {
+      p.previs = p.previs || []; p.previs.push(e); touch(p); render();
+      // Loads things from the internet? Offer to build them in (the sealed frame has no internet)
+      if (offScan(html).length) setTimeout(function () { pvOffline(p, e, html); }, 0);
+      return e;
+    }, function () { alert("Couldn't store that file in this browser."); });
+  }
+  async function pvOffline(p, e, html) {
+    var h = html != null ? html : await pvHtml(p, e);
+    if (h == null) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; }
+    openOffline({ html: h, name: e.name, saveText: "Save to project", onSave: async function (nh) {
+      await putHtml(e.id + "~prev", h); await putHtml(e.id, nh);
+      e.size = nh.length; e.updated = new Date().toISOString(); touch(p); render();
+    } });
   }
   function pvOpenBuilder(p, e) {
     var st = pvRead();
@@ -1165,7 +1179,7 @@ function mountInner(hooks, __on) {
         var linked = e.kind === "built" && e.boardId && st.boards[e.boardId];
         return '<div class="dcard"><div class="img pvthumb" data-view="' + e.id + '" title="Open">' + (e.kind === "built" ? '<iframe tabindex="-1" aria-hidden="true" sandbox="" data-thumb="' + e.id + '"></iframe>' : '<span class="pvfile">HTML<small>' + kb(e.size || 0) + "</small></span>") + "</div>" +
           '<div class="dt"><b>' + esc(e.name) + '</b><span class="hint">' + (e.kind === "built" ? (linked ? "Linked to Previs Builder" : "Built with Previs Builder") : "HTML file") + " · updated " + esc(fmtDate((e.updated || "").slice(0, 10))) + "</span></div>" +
-          '<div class="acts"><button data-view="' + e.id + '">View</button><button data-tab="' + e.id + '" title="Full size in a new tab">New tab ↗</button>' + (e.kind === "built" ? '<button data-ed="' + e.id + '">Open in builder</button>' : '<button data-edh="' + e.id + '">Edit HTML</button>') + '<button data-dl="' + e.id + '">Download .html</button><button data-ren="' + e.id + '">Rename</button><button data-del="' + e.id + '">Remove</button></div></div>';
+          '<div class="acts"><button data-view="' + e.id + '">View</button><button data-tab="' + e.id + '" title="Full size in a new tab">New tab ↗</button>' + (e.kind === "built" ? '<button data-ed="' + e.id + '">Open in builder</button>' : '<button data-edh="' + e.id + '">Edit HTML</button><button data-off="' + e.id + '" title="Build in scripts, styles and images it loads from the internet">Make offline</button>') + '<button data-dl="' + e.id + '">Download .html</button><button data-ren="' + e.id + '">Rename</button><button data-del="' + e.id + '">Remove</button></div></div>';
       }).join("") + "</div>" : '<div class="empty">No previs yet. Sketch screens in the <a href="../previs-builder/" target="_blank">Previs Builder</a>, or upload / paste an HTML mock-up (for example one an AI chat made).</div>');
     function eBy(x) { return es.filter(function (e) { return e.id === x; })[0]; }
     // thumbnails of built boards: our own escaped HTML, no scripts
@@ -1241,6 +1255,7 @@ function mountInner(hooks, __on) {
     }); });
     B.querySelectorAll("[data-ed]").forEach(function (b) { b.addEventListener("click", function () { pvOpenBuilder(p, eBy(b.getAttribute("data-ed"))); }); });
     B.querySelectorAll("[data-edh]").forEach(function (b) { b.addEventListener("click", function () { pvEdit(p, eBy(b.getAttribute("data-edh"))); }); });
+    B.querySelectorAll("[data-off]").forEach(function (b) { b.addEventListener("click", function () { pvOffline(p, eBy(b.getAttribute("data-off"))); }); });
     B.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", async function () { var e = eBy(b.getAttribute("data-tab")), hh = await pvHtml(p, e); if (!hh) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; } pvNewTab(e, hh); }); });
     B.querySelectorAll("[data-dl]").forEach(function (b) { b.addEventListener("click", async function () {
       var e = eBy(b.getAttribute("data-dl")), h = await pvHtml(p, e); if (!h) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; }

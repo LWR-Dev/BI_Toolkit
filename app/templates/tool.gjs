@@ -23,8 +23,16 @@ import Flowchart from '../components/tools/flowchart';
 import ProjectPlanner from '../components/tools/project-planner';
 import ErdBuilder from '../components/tools/erd-builder';
 import PrevisBuilder from '../components/tools/previs-builder';
+import FakeLearners from '../components/tools/fake-learners';
+import PaletteTheme from '../components/tools/palette-theme';
+import ReportLog from '../components/tools/report-log';
+import RdlEditor from '../components/tools/rdl-editor';
 // One entry per rebuilt tool (also add its id to PORTED in app/lib/site.js)
 const TOOLS = {
+  'rdl-editor': RdlEditor,
+  'report-log': ReportLog,
+  'palette-theme': PaletteTheme,
+  'fake-learners': FakeLearners,
   'erd-builder': ErdBuilder,
   'previs-builder': PrevisBuilder,
   'project-planner': ProjectPlanner,

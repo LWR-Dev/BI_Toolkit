@@ -18,7 +18,9 @@ projects on track. Shared in case it helps anyone doing the same job.
   *remember*; don't tick it on a shared computer.
 
 Previs mock-ups you upload or paste (for example HTML an AI chat made) open in a sealed frame:
-they can't reach the internet or read anything the toolkit has stored.
+they can't reach the internet or read anything the toolkit has stored. If one loads jQuery, styles or
+images from the internet, **Make offline** builds them into the file (jQuery from a copy in the toolkit,
+anything else from files you choose), so it still works sealed.
 
 That makes the tools safe to use with live data. Even so, please don't paste real learner or
 staff details into a GitHub issue: issues are public.
@@ -44,16 +46,20 @@ staff details into a GitHub issue: issues are public.
 | [Academic Year & ILR Dates](https://tools.lwr.fyi/tools/fe-dates/) | Academic year, CALOCC, ILR period, funding age, QAR hybrid end year and return dates, with ready-made T-SQL. |
 | [Workflow Viewer](https://tools.lwr.fyi/tools/workflow-viewer/) | Opens EBS workflow `.xoml` / `.xaml` files (and their `.rules`) as a readable diagram, outline and property list, with rule conditions. |
 | [Learner Digit Checker](https://tools.lwr.fyi/tools/learner-digit-checker/) | Checks ULN check digits, NI numbers, postcodes and UKPRNs against ILR rules, and gives a cleaned-up list. |
+| [Fake Learner Generator](https://tools.lwr.fyi/tools/fake-learners/) | Made-up learners for testing, demos and training: names, ULNs that pass the check digit, DOBs that match the age band, courses, maths and English, attendance and support flags. CSV, Excel paste, SQL or JSON; the same seed always gives the same learners. |
 | [Ontrack Page Builder](https://tools.lwr.fyi/tools/ontrack-builder/) | Builds a Screen Designer CustomHTML script from rules: defaults, show/hide, required fields, locks, ULN/NI checks, grid colours, banners, buttons and after-save steps. Includes F12 helpers and a test plan. |
 | [Ontrack Field Helper](https://tools.lwr.fyi/tools/ontrack-helper/) | Turns a field name into jQuery selectors (input, hidden twin, read-only text) and ready-made Screen Designer snippets. |
 
 ### Reporting
 | Tool | What it does |
 |---|---|
-| [SSRS Report Inspector](https://tools.lwr.fyi/tools/rdl-inspector/) | Open an `.rdl`: datasets and their SQL, parameters, every expression, page fit, unknown or unused fields and self-referencing LookupSet. |
+| [SSRS Report Inspector](https://tools.lwr.fyi/tools/rdl-inspector/) | Open an `.rdl`: datasets and their SQL, parameters, every expression, page fit (body and header widths, blank pages from empty space, Word's size limit, and a comparison with A4 or your own template's page settings), unknown or unused fields and self-referencing LookupSet. |
+| [RDL Report Editor](https://tools.lwr.fyi/tools/rdl-editor/) | Edit an SSRS `.rdl` in the browser, like Report Builder in a tab: drag and size textboxes and tables, edit expressions, datasets, SQL and parameters, find and replace, run checks, edit the raw XML, then save the file. Parts it doesn't know are kept as they are. It doesn't run reports. |
+| [Report Log Reader](https://tools.lwr.fyi/tools/report-log/) | Paste rows from a report execution log (SSRS `ExecutionLog3` or any log table with a time, report and status or message): a timeline per report, failures that worked on a retry (a deploy or recompile still running), bursts across reports, reports that never work and slow runs. |
 | [Report Datasets to Project](https://tools.lwr.fyi/tools/rdl-datasets/) | Copies the dataset queries from `.rdl` reports into a Project Planner project or a GitHub repo, with report parameters as DECLARE lines. |
 | [SSRS Expression Checker](https://tools.lwr.fyi/tools/ssrs-expressions/) | Checks SSRS expressions (or every expression in an `.rdl`) for VB mistakes: IIf traps, `= Nothing`, `+` on text, `mm` vs `MM`, LookupSet, scope and more. |
 | [Excel to SSRS Width Converter](https://tools.lwr.fyi/tools/excel-to-ssrs/) | Converts Excel column widths and row heights to cm / in / px for SSRS, based on the workbook's default font. |
+| [Palette to Theme](https://tools.lwr.fyi/tools/palette-theme/) | Paste a colour palette and get SCSS or CSS variables with a dark mode, a Power BI report theme (light and dark), SSRS chart colours, and a WCAG contrast check of every pairing. |
 
 ### Diagrams, planning and admin
 | Tool | What it does |
@@ -74,7 +80,7 @@ All examples in the tools use made-up data.
 
 ## Report a problem or suggest a tool
 
-Open an [issue](https://github.com/LWR-LukeRobinson/BI_Toolkit/issues), or use the buttons on the site's
+Open an [issue](https://github.com/LWR-Dev/BI_Toolkit/issues), or use the buttons on the site's
 [About page](https://tools.lwr.fyi/about/), which fill in a short form for you. Please use
 made-up examples, not real learner or staff data.
 
@@ -103,6 +109,7 @@ npm run build      # the finished site, in dist/
 | `app/components/about-page.gjs` | The About page (bio, links, credits); `changelog-page.gjs` lists every release |
 | `app/templates/tool.gjs` | Maps each tool's address to its component |
 | `app/styles/app.css` | Canon colours mapped to the site palette, and shared tool styles |
+| `public/assets/vendor/` | jQuery 3.7.1 (MIT licence), used by **Make offline** to build jQuery into previs files |
 | `public/assets/` | Site-wide CSS, fonts, logo, `palettes.css` (the four themes), `boot.js` (theme, reading options, tab icon, hand-offs between tools) and `tools.js` (the tool list and changelog) |
 | `public/tools/<id>/` | Helper scripts some tools load at run time (`ebs-fixer/fixer.js`, `sql-checker/validate.js`, `ontrack-builder/runtime.js`, `project-planner/uafx.js`) |
 | `scripts/spa-paths.mjs` | After the build, puts a copy of the app at each tool's address so links and refreshes work on GitHub Pages, and stamps the shared scripts so browsers fetch fresh copies after each release |
@@ -116,6 +123,9 @@ The three biggest tools keep a self-contained engine with Ember controls around 
 
 The Previs Builder's parts, two looks, AI prompt and sealed viewer are in `app/lib/previs.js`. Big uploaded
 or pasted previs files, and project images, are kept in the browser's IndexedDB; projects only hold a small entry for them.
+The RDL Report Editor (`app/lib/rdl-editor.js`) is a plain-DOM engine mounted into its tool page. The parsed XML is the only copy of the report and edits change it in place; unsaved work is kept under the `rdl-draft` key.
+**Make offline** (`app/lib/offline-html.js`) finds what a page loads from the internet and builds it into the file; the
+Project Planner and the Previs Builder both use it.
 
 ### Add a tool
 1. Put its logic in `app/lib/<id>.js` and build the screen in `app/components/tools/<id>.gjs`, wrapped in `<ToolPage>`.
